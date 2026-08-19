@@ -1,0 +1,36 @@
+1.What is the exact cause of ConcurrentModificationException in Java?
+
+There are 2 threads t1 and t2. t1 tries to read the elements of the collection, at the same time t2 attempts to modufy the contents of that collection, then concurrent modification exception is thrown by the iterators.
+Arraylist/ Hasmap internally implements a flag known as modCount.
+modCount is updated everytime collection is updated i.e CRUD operation is perfrmed over that collection.
+add()/ put()/ remove will update this flag inside the iterator.
+Iterator method next() will check the value of modCount everytime it is called.
+If modCount is updated after iterator has been created, it will throw ConcurrentModificationxception
+
+if(modCount != expectedModCount){
+	throw exception;
+}
+
+2.What code pattern at line 142 most likely triggered this error?
+		//this for loop internally uses iterator
+		  for (Double sal : list) { //here we are iterating the list
+            System.out.println(sal);
+             
+            if (sal < 30000) {
+                list.remove(sal); //at the same time we are modifying the list
+            }
+        }
+
+
+3.Provide the minimal code change (one or two lines) that resolves this safely.
+
+Instead of using remove() of list, use of iterator
+
+Iterator<Double> it = list.iterator();
+
+while (it.hasNext()) {
+    if (it.next() < 30000) {
+        it.remove(); 
+    }
+}
+
